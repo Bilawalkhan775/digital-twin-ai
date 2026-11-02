@@ -29,6 +29,28 @@ const STARTER_QUESTIONS = [
 // MAIN APPLICATION
 // ==========================================
 
+const GITHUB_URL = "https://github.com/Bilawalkhan775/digital-twin-ai";
+const PORTFOLIO_URL = "https://bilawalkhan775.github.io/";
+// Set VITE_LINKEDIN_URL in frontend/.env.local when the exact profile is known.
+const LINKEDIN_URL = import.meta.env.VITE_LINKEDIN_URL || "https://www.linkedin.com/in/muhammad-bilawal-khan-ba7653376/";
+
+function Icon({ name, size = 20 }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", 'aria-hidden': true };
+  const shapes = {
+    chat: <><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-4-.9L3 20l1.4-5A8 8 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></>,
+    mic: <><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></>,
+    external: <><path d="M14 4h6v6M20 4l-9 9"/><path d="M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6"/></>,
+    globe: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></>,
+    plus: <path d="M12 5v14M5 12h14"/>,
+    send: <><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></>,
+    check: <path d="M5 12l4 4L19 6"/>,
+    brain: <><path d="M12 5a4 4 0 0 0-7 1 4 4 0 0 0-2 6 4 4 0 0 0 3 7 4 4 0 0 0 6-2V5ZM12 5a4 4 0 0 1 7 1 4 4 0 0 1 2 6 4 4 0 0 1-3 7 4 4 0 0 1-6-2V5Z"/><path d="M12 8v9M7 8l2 2-2 2M17 8l-2 2 2 2"/></>,
+    github: <><path d="M9 19c-4 1-4-2-6-2"/><path d="M9 22v-3a4 4 0 0 1-1-3c-4-1-5-4-5-7a6 6 0 0 1 2-4 5 5 0 0 1 0-3s2 0 4 2a13 13 0 0 1 7 0c2-2 4-2 4-2a5 5 0 0 1 0 3 6 6 0 0 1 2 4c0 3-1 6-5 7a4 4 0 0 1-1 3v3"/></>,
+    linkedin: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7.5 10v7M7.5 7v.01M12 17v-7h3a3 3 0 0 1 3 3v4M12 13a3 3 0 0 1 3-3"/></>,
+  };
+  return <svg {...common}>{shapes[name]}</svg>;
+}
+
 function App() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -344,286 +366,66 @@ function App() {
   }
 
   // ==========================================
-  // RENDER
+  // REDESIGNED INTERFACE
   // ==========================================
+  const [selectedMode, setSelectedMode] = useState("chat");
+  const links = [
+    { label: "GitHub Repository", short: "GitHub", href: GITHUB_URL, icon: "github" },
+    { label: "LinkedIn Profile", short: "LinkedIn", href: LINKEDIN_URL, icon: "linkedin" },
+    { label: "Portfolio Website", short: "Portfolio", href: PORTFOLIO_URL, icon: "globe" },
+  ];
+
+  const linkContent = (link, compact = false) => <><Icon name={link.icon} size={compact ? 19 : 20}/><span>{compact ? link.short : link.label}</span><Icon name="external" size={15}/></>;
 
   return (
     <div className="app-shell">
-      {/* =====================================
-          HEADER
-      ===================================== */}
-
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-icon">
-  <img
-    src="/digital-twin-icon.png"
-    alt="Digital Twin AI Logo"
-  />
-</div>
-
-          <div>
-            <h1>Digital Twin AI</h1>
-            <p>Muhammad Bilawal Khan</p>
-          </div>
+      <aside className="sidebar">
+        <div className="sidebar-brand"><div className="brand-mark"><Icon name="brain" size={38}/></div><strong>Digital Twin <span>AI</span></strong></div>
+        <div className="profile-card">
+          <div className="profile-avatar"><Icon name="brain" size={36}/></div>
+          <h2>Muhammad Bilawal Khan</h2>
+          <p>Software Engineer</p><small>Backend · AI · Full-Stack</small>
         </div>
-
-        <button
-          className="new-chat-button"
-          onClick={startNewChat}
-          type="button"
-        >
-          + New Chat
-        </button>
-      </header>
-
-      {/* =====================================
-          CHAT AREA
-      ===================================== */}
-
-      <main className="chat-area">
-        {restoringHistory ? (
-          // ==================================
-          // RESTORING HISTORY
-          // ==================================
-
-          <section className="welcome">
-            <div className="welcome-icon">✦</div>
-
-            <h2>Restoring your conversation...</h2>
-
-            <p>
-              Loading your previous messages.
-            </p>
-
-            <div className="typing-indicator restore-indicator">
-              <span />
-              <span />
-              <span />
+        <nav className="side-nav" aria-label="Assistant modes">
+          <button type="button" className={selectedMode === "chat" ? "nav-item active" : "nav-item"} onClick={() => setSelectedMode("chat")}><Icon name="chat"/> Chatbot</button>
+          <button type="button" className={selectedMode === "voice" ? "nav-item active" : "nav-item"} onClick={() => setSelectedMode("voice")}><Icon name="mic"/> Voice Bot <span className="soon-badge">Coming Soon</span></button>
+        </nav>
+        <div className="sidebar-links"><div className="side-divider"/>{links.map(link => link.href ? <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="side-link">{linkContent(link)}</a> : <div key={link.label} className="side-link disabled-link" title="LinkedIn URL not configured">{linkContent(link)}<span className="link-pending">Soon</span></div>)}</div>
+        <div className="side-footer">AI-powered portfolio assistant</div>
+      </aside>
+      <div className="main-column">
+        <header className="top-links">
+          <span className="status-label"><span className="status-dot"/> Portfolio assistant</span>
+          <div className="top-link-group">{links.map(link => link.href ? <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="top-link">{linkContent(link,true)}</a> : <span key={link.label} className="top-link top-link-disabled" title="LinkedIn profile URL not configured">{linkContent(link,true)}</span>)}</div>
+        </header>
+        <div className="content-panel">
+          <section className="hero-section">
+            <div className="hero-icon"><Icon name="brain" size={47}/></div>
+            <h1>Digital Twin <span>AI</span></h1>
+            <p className="hero-subtitle">Your AI-powered professional assistant</p>
+            <p className="hero-description">Explore my background, skills, projects, experience, and more.</p>
+            <div className="mode-grid">
+              <button type="button" className={selectedMode === "chat" ? "mode-card selected" : "mode-card"} onClick={() => setSelectedMode("chat")}>
+                <span className="mode-icon"><Icon name="chat" size={32}/></span><span className="mode-info"><strong>Chatbot</strong><small>Chat with my AI twin about professional experience and projects.</small></span>{selectedMode === "chat" && <span className="selected-check"><Icon name="check" size={15}/></span>}
+              </button>
+              <button type="button" className={selectedMode === "voice" ? "mode-card selected" : "mode-card"} onClick={() => setSelectedMode("voice")}>
+                <span className="mode-icon voice-icon"><Icon name="mic" size={32}/></span><span className="mode-info"><strong>Voice Bot</strong><small>Have a natural conversation using voice.</small></span><span className="soon-badge">Coming Soon</span>
+              </button>
             </div>
           </section>
-        ) : messages.length === 0 ? (
-          // ==================================
-          // WELCOME SCREEN
-          // ==================================
-
-          <section className="welcome">
-            <div className="welcome-icon">✦</div>
-
-            <div className="eyebrow">
-              AI-powered professional portfolio
-            </div>
-
-            <h2>Meet My Digital Twin</h2>
-
-            <p>
-              Explore my professional experience,
-              technical skills, projects, and
-              achievements through an AI conversation.
-            </p>
-
-            <div className="starter-grid">
-              {STARTER_QUESTIONS.map((question) => (
-                <button
-                  key={question}
-                  className="starter-card"
-                  onClick={() => sendMessage(question)}
-                  disabled={loading || restoringHistory}
-                  type="button"
-                >
-                  <span>{question}</span>
-
-                  <span className="starter-arrow">
-                    ↗
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : (
-          // ==================================
-          // CHAT MESSAGES
-          // ==================================
-
-          <div className="message-list">
-            {messages.map((message, index) => (
-              <div
-                className={`message-row ${message.role}`}
-                key={index}
-              >
-                <div className="message-avatar">
-                  {message.role === "user"
-                    ? "U"
-                    : "✦"}
-                </div>
-
-                <div className="message-content">
-                  <div className="message-author">
-                    {message.role === "user"
-                      ? "You"
-                      : "Digital Twin AI"}
-                  </div>
-
-                  {/* ==========================
-                      MESSAGE BODY
-                  ========================== */}
-
-                  <div className="message-text">
-                    {message.role === "assistant" ? (
-                      <ReactMarkdown
-                        remarkPlugins={[remarkGfm]}
-                        components={{
-                          table: ({ children }) => (
-                            <div className="markdown-table-wrapper">
-                              <table>{children}</table>
-                            </div>
-                          ),
-
-                          a: ({ children, href }) => (
-                            <a
-                              href={href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {children}
-                            </a>
-                          ),
-                        }}
-                      >
-                        {message.content}
-                      </ReactMarkdown>
-                    ) : (
-                      message.content
-                    )}
-                  </div>
-
-                  {/* ==========================
-                      AI RESPONSE DETAILS
-                  ========================== */}
-
-                  {message.role === "assistant" && (
-                    <div className="message-details">
-                      {message.provider && (
-                        <span className="provider-label">
-                          Powered by {message.provider}
-                        </span>
-                      )}
-
-                      {message.sources?.length > 0 && (
-                        <details className="sources">
-                          <summary>
-                            View sources (
-                            {message.sources.length})
-                          </summary>
-
-                          <ul>
-                            {message.sources.map(
-                              (source, sourceIndex) => (
-                                <li key={sourceIndex}>
-                                  {source.section}
-                                </li>
-                              )
-                            )}
-                          </ul>
-                        </details>
-                      )}
-                    </div>
-                  )}
-                </div>
+          {selectedMode === "chat" ? (
+            <section className="chat-window" aria-label="Chat with Digital Twin AI">
+              <div className="chat-window-head"><span><span className="chat-online"/> AI Chat Assistant</span><button type="button" className="new-chat-button" onClick={startNewChat}><Icon name="plus" size={16}/> New Chat</button></div>
+              <div className="chat-scroller">
+                {restoringHistory ? <div className="empty-chat"><div className="typing-indicator"><span/><span/><span/></div><p>Restoring your conversation...</p></div>
+                : messages.length === 0 ? <div className="empty-chat"><div className="assistant-greeting"><span className="greeting-avatar"><Icon name="brain" size={23}/></span><div><strong>Hello! I'm Digital Twin AI. 👋</strong><p>I'm the AI-powered professional assistant of Muhammad Bilawal Khan. Ask me about my background, skills, experience, and projects.</p></div></div><div className="suggestion-list">{STARTER_QUESTIONS.map(question => <button type="button" key={question} onClick={() => sendMessage(question)} disabled={loading || restoringHistory}>{question}<span>↗</span></button>)}</div></div>
+                : <div className="message-list">{messages.map((message,index) => <div className={`message-row ${message.role}`} key={index}><div className="message-avatar">{message.role === "user" ? "U" : <Icon name="brain" size={21}/>}</div><div className="message-content"><div className="message-author">{message.role === "user" ? "You" : "Digital Twin AI"}</div><div className="message-text">{message.role === "assistant" ? <ReactMarkdown remarkPlugins={[remarkGfm]} components={{table: ({children}) => <div className="markdown-table-wrapper"><table>{children}</table></div>,a: ({children,href}) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>}}>{message.content}</ReactMarkdown> : message.content}</div>{message.role === "assistant" && <div className="message-details">{message.provider && <span className="provider-label">{message.provider === "firewall" ? "Portfolio guardrail" : `Powered by ${message.provider}`}</span>}{message.sources?.length > 0 && <details className="sources"><summary>View sources ({message.sources.length})</summary><ul>{message.sources.map((source,i) => <li key={i}>{source.section}</li>)}</ul></details>}</div>}</div></div>)}{loading && <div className="message-row assistant"><div className="message-avatar"><Icon name="brain" size={21}/></div><div className="message-content"><div className="typing-indicator"><span/><span/><span/></div></div></div>}<div ref={bottomRef}/></div>}
               </div>
-            ))}
-
-            {/* ==========================
-                TYPING INDICATOR
-            ========================== */}
-
-            {loading && (
-              <div className="message-row assistant">
-                <div className="message-avatar">
-                  ✦
-                </div>
-
-                <div className="message-content">
-                  <div className="message-author">
-                    Digital Twin AI
-                  </div>
-
-                  <div className="typing-indicator">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div ref={bottomRef} />
-          </div>
-        )}
-      </main>
-
-      {/* =====================================
-          MESSAGE COMPOSER
-      ===================================== */}
-
-      <footer className="composer-area">
-        {error && (
-          <div className="error-message">
-            {error}
-          </div>
-        )}
-
-        <form
-          className="composer"
-          onSubmit={handleSubmit}
-        >
-          <textarea
-            ref={inputRef}
-            value={input}
-            onChange={(event) =>
-              setInput(event.target.value)
-            }
-            onKeyDown={(event) => {
-              if (
-                event.key === "Enter" &&
-                !event.shiftKey
-              ) {
-                event.preventDefault();
-
-                if (!loading && !restoringHistory) {
-                  sendMessage(input);
-                }
-              }
-            }}
-            placeholder={
-              restoringHistory
-                ? "Restoring conversation..."
-                : "Ask me anything about my experience..."
-            }
-            rows={1}
-            maxLength={2000}
-            disabled={loading || restoringHistory}
-          />
-
-          <button
-            className="send-button"
-            type="submit"
-            disabled={
-              !input.trim() ||
-              loading ||
-              restoringHistory
-            }
-            aria-label="Send message"
-          >
-            ↑
-          </button>
-        </form>
-
-        <p className="disclaimer">
-          AI-generated responses based on documented
-          professional information.
-        </p>
-      </footer>
+              <footer className="chat-footer">{error && <div className="error-message" role="alert">{error}</div>}<form className="composer" onSubmit={handleSubmit}><textarea ref={inputRef} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => {if(event.key === "Enter" && !event.shiftKey){event.preventDefault(); if(!loading && !restoringHistory) sendMessage(input);}}} placeholder={restoringHistory ? "Restoring conversation..." : "Ask a question about my professional profile..."} rows={1} maxLength={2000} disabled={loading || restoringHistory}/><button type="submit" className="send-button" disabled={!input.trim() || loading || restoringHistory} aria-label="Send message"><Icon name="send" size={20}/></button></form><p className="disclaimer">AI-generated answers based on documented professional information.</p></footer>
+            </section>
+          ) : <section className="chat-window voice-panel"><div className="voice-orb"><Icon name="mic" size={54}/></div><span className="soon-badge">Coming Soon</span><h2>Voice conversations are on the way.</h2><p>Talk with Digital Twin AI naturally using your voice. This feature is in development.</p><button type="button" onClick={() => setSelectedMode("chat")}>Continue with Chatbot</button></section>}
+        </div>
+      </div>
     </div>
   );
 }
