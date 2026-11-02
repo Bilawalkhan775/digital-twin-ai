@@ -2,7 +2,7 @@
 import logging
 import os
 from contextlib import asynccontextmanager
-
+from llm_firewall import inspect_message
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -294,6 +294,41 @@ def chat(
 
         else:
             conversation_id = create_conversation()
+
+                # Check the message before calling RAG or LLM.
+        decision = inspect_message(question)
+
+        if not decision.allowed:
+            answer = decision.response
+
+            logger.info(
+                "Firewall blocked request: %s",
+                decision.reason
+            )
+
+            # Preserve conversation history even
+            # when a request is blocked.
+            save_message(
+                conversation_id,
+                "user",
+                question
+            )
+
+            save_message(
+                conversation_id,
+                "assistant",
+                answer
+            )
+
+            return ChatResponse(
+                answer=answer,
+                conversation_id=conversation_id,
+                access_token=create_access_token(
+                    conversation_id
+                ),
+                provider="firewall",
+                sources=[]
+            )
 
         result = generate_answer(
             question=question,

@@ -10,6 +10,17 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+def normalize_llm_text(text):
+    """Replace unusual Unicode spaces with regular spaces."""
+    if not isinstance(text, str):
+        return text
+
+    return (
+        text
+        .replace("\u202f", " ")
+        .replace("\u00a0", " ")
+    )
+
 
 # ----------------------------------
 # Provider 1: GROQ
@@ -32,7 +43,9 @@ def ask_groq(messages):
             messages=messages
         )
 
-        return response.choices[0].message.content
+        answer = response.choices[0].message.content
+
+        return answer
 
     finally:
         client.close()
@@ -160,6 +173,9 @@ def ask_ai(messages, conversation_id):
 
             if not isinstance(answer, str) or not answer.strip():
                 continue
+
+            # Normalize responses from all LLM providers.
+            answer = normalize_llm_text(answer)
 
             redis.setex(
                 provider_key,

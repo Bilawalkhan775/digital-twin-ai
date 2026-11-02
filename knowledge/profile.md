@@ -1,115 +1,109 @@
 # Muhammad Bilawal Khan — Professional Knowledge Profile
 
-> Source: Muhammad Bilawal Khan CV (uploaded October 2026). This file is intended as factual source material for a personal RAG chatbot. Employment dates and performance claims reflect the CV and have not been independently verified.
+> Source of truth: résumé supplied October 2026, supplemented with the Digital Twin AI project developed and deployed in October 2026. For external portfolio content, cite the public website URL; do not infer unverified portfolio details.
 
-## Professional Summary
-Muhammad Bilawal Khan is a software engineer with experience in mobile application development, backend APIs, web dashboards, IoT/Bluetooth Low Energy (BLE) integration, project leadership, and applied cybersecurity and machine learning research. His work includes sensor-monitoring applications, data visualization dashboards, web portals, secure API integration, and mobile application performance optimization.
+## Identity and Professional Summary
+Muhammad Bilawal Khan is a software engineer with experience in mobile application development, web development, backend API implementation, IoT integrations, real-time monitoring dashboards, security-oriented development, and applied machine learning research. He has worked with Python, Java, PHP, JavaScript, Flutter, Laravel, SQL, SQLite, and associated frameworks. His latest documented role in the supplied résumé was Software Developer at Govt Innovation Lab (February 2025–August 2026). Do not describe this as current employment without fresh confirmation.
+
+Portfolio: https://bilawalkhan775.github.io/
+GitHub: https://github.com/Bilawalkhan775
+Digital Twin AI source: https://github.com/Bilawalkhan775/digital-twin-ai
+Digital Twin AI live demo: https://digital-twin-ai-3gv.pages.dev/
 
 ## Education
-- **Degree:** BS Software Engineering
-- **Institution:** BUITEMS, Takatu Campus
-- **Years:** 2020–2024
-- **CGPA:** 3.46
+BS Software Engineering, BUITEMS Takatu Campus, 2020–2024. CGPA: 3.46.
 
-## Work Experience — Software Developer, GUL Technologies
-- **Dates on CV:** February 2025–Present
-- Works on Eye Smart Lamp and Water Quality Kit projects.
-- Develops mobile applications and web dashboards for these projects.
-- Responsibilities include user interface design, Bluetooth communication for real-time sensor data, data visualization, and device management.
+## Employment — Govt Innovation Lab
+Role: Software Developer. Dates: February 2025–August 2026.
+Contributed to Eye Smart Helmet Monitoring System, Water Quality Kit Application, IoT Dashboard, and Bridge Application. Work covered mobile applications, IoT integration, real-time monitoring, web dashboards, and system development. Avoid inventing team size or quantified outcomes.
 
-## Work Experience — Team Lead, BISSTC
-- **Dates:** November 2024–January 2025
-- Led a multidisciplinary team of five.
-- According to the CV, delivered a project under budget and 25% ahead of schedule, improving client satisfaction.
+## Employment — BISSTC
+Role: Web Developer. Dates: November 2024–January 2025.
+Implemented server-side validation, security features, and backend API logic as a junior web developer.
 
-## Work Experience — Cybersecurity Apprentice, PSEB / Ultrasoft Systems
-- **Date:** September 2024
-- Conducted over ten web penetration tests.
-- Identified and mitigated more than five vulnerabilities, reducing security risks according to the CV.
+## Employment — PSEB / Ultrasoft Systems
+Role: Cybersecurity Apprentice. Date: September 2024.
+Conducted more than 10 web penetration tests and identified/mitigated more than five vulnerabilities, as documented in the résumé.
 
-## Work Experience — Mobile Application Developer, MV Solutions Inc. (Canada, Remote)
-- **Dates:** April 2024–August 2024
-- Developed a Flutter-based mobile application with user-friendly interfaces.
-- Optimized application performance; the CV reports a 25% reduction in load times and improved user retention.
+## Employment — MV Solutions Inc, Canada (Remote)
+Role: Mobile Application Developer. Dates: April 2024–August 2024.
+Developed a Flutter-based mobile application and optimized its performance; résumé reports a 25% reduction in load times.
 
-## Work Experience — Mobile Application Developer, Gul Technologies
-- **Dates:** January 2024–April 2024
-- Developed the Eye-Smart Helmet monitoring application for miners.
-- Visualized sensor readings using dynamic graphs.
-- The CV reports a 30% improvement in safety-reporting efficiency.
+## Employment — Gul Technologies
+Role: Mobile Application Developer. Dates: January 2024–April 2024.
+Designed and implemented the Eye Smart Helmet monitoring web portal, including dynamic sensor-data visualizations and safety reporting for underground mining.
 
-## Technical Skills — Programming and Applications
-- **Programming:** Python, Java, C++.
-- **Mobile:** Android, Flutter, Bluetooth Low Energy (BLE), third-party SDK integration.
-- **Backend and APIs:** REST APIs; plain PHP is explicitly documented in the Alfalah Builders project.
-- **Databases:** SQLite, Firebase, MySQL.
-- **Software delivery:** Automated deployment pipelines, automatic cloud synchronization, UI/UX implementation and optimization.
-- **Project practices:** Agile/Scrum project management.
+## Project — Digital Twin AI | Personal AI Portfolio Assistant
+Developed and deployed a recruiter-facing AI chatbot that answers questions about Muhammad Bilawal Khan's professional background using a retrieval-augmented generation (RAG) knowledge base.
+Backend: Python and FastAPI. Frontend: React and Vite, deployed on Cloudflare Pages.
+Retrieval: ChromaDB vector store; SentenceTransformer embeddings (all-MiniLM-L6-v2); BM25 keyword search; reciprocal rank fusion; Cross-Encoder reranking (ms-marco-MiniLM-L6-v2). Structured profile passages are retrieved before LLM generation.
+AI providers: Groq primary, with OpenRouter and Google Gemini fallback routing; provider-failover behavior tested in development.
+Memory and security: Upstash Redis conversation history, signed conversation access tokens, CORS configuration, environment-based secret management, and browser conversation restoration.
+Deployment: Oracle Cloud Linux VM, CPU-only PyTorch, systemd service, Nginx reverse proxy, DuckDNS hostname, Let's Encrypt HTTPS, and Cloudflare Pages. A health endpoint and live chat interaction were tested.
+Live demo: https://digital-twin-ai-3gv.pages.dev/
+Repository: https://github.com/Bilawalkhan775/digital-twin-ai
+Important scope: Do not claim a production-scale deployment, voice integration, quantitative performance improvements, or formal security certification for Digital Twin AI unless separately verified.
 
-## Professional Skills
-Cross-functional collaboration, adaptability, task prioritization, analytical thinking, and problem-solving.
+## Project — HIMS / KaleemUllah Hospital Inventory Management System
+Developed a desktop hospital inventory management application with Supplier and Sales Accounts modules, cloud connectivity, and backup features.
 
+## Project — IoT Dashboard
+Developed dynamic Laravel IoT dashboards for real-time sensor monitoring, device management, analytics, API integration, and data visualization.
 
-## Project — Eye Smart Helmet / Lamp Monitoring System
+## Project — Bridge Application
+Worked on an application enabling SMS-based IoT communication, message processing, synchronization, and cloud integration workflows.
 
-- **Role:** Mobile application, backend API, and web portal development.
-- Developed backend APIs for the Eye Smart Helmet / Lamp Monitoring System.
-- Developed a mobile application that communicates with smart devices using Bluetooth Low Energy (BLE).
-- Implemented sensor data retrieval, local storage, analytics, and graphical visualization.
-- Implemented cloud synchronization with session-based security and TOTP mechanisms.
-- Developed web portal functionality for analytics, insights, user management, and session management.
-- Worked on environmental monitoring and automated alert functionality for miners' safety.
+## Project — Eye Smart Helmet Lamp Monitoring System
+Developed mobile and web components for underground miner safety monitoring. Mobile application uses Bluetooth Low Energy (BLE) to obtain smart-lamp data, display graphs and analytics, store data, and synchronize with the cloud using sessions and TOTP. Web portal and APIs provide analytics, session management, user management, and TOTP-secured API workflows. Do not attribute all mobile-side features to backend APIs.
 
-
-## Project — Water Quality Kit
-- Listed under the Software Developer role at GUL Technologies.
-- Work includes development of a mobile application and dashboard, Bluetooth-connected sensor communication, data visualization, and device management.
-- The CV does not specify individual metrics or the full technical architecture of this project.
-
+## Project — OrthoSphereMCQ
+Developed a digital MCQ assessment management system involving question banks, user management, token-based access, result processing, reporting, and mail-server features.
 
 ## Project — Alfalah Builders Web Portal
+Built a web portal managing construction transactions, schemes, and contractor data. Implemented plain-PHP APIs, session management, dynamic screens, analytics, and insights.
 
-- **Role:** Backend API and web portal development.
-- Developed REST APIs using PHP.
-- Implemented session management.
-- Developed a web portal for managing construction transactions, schemes, and contractor information.
-- Built dynamic screens, analytics, and reporting functionality.
+## Project — MV Solutions Dashboard Application
+Developed a dashboard application with API integration, responsive screens, JWT authentication and session management, offline caching, analytics, and user management.
 
-
-## Project — MV Sol Inc Dashboard Application
-- Designed and developed a dashboard application with API integration and dynamic, responsive screens.
-- Implemented JWT-based authentication, session management, offline data caching, analytics, insights, and user management.
+## Project — Water Quality Kit
+Developed or contributed to mobile application and monitoring dashboard work for a sensor-connected water quality kit. Prior knowledge references Bluetooth sensor communication, data visualization and device management. The October 2026 CV confirms the project but does not specify its full hardware architecture, numeric results, or individual ownership of every component.
 
 ## Research — Undergraduate Thesis: Android Application Vulnerability Detection
-- Researched Android application vulnerabilities using reverse engineering and machine learning.
-- Built a dataset of selected common mobile application vulnerabilities across apps from Google Play and other app stores.
-- Trained and optimized a deep learning model and analyzed trends and insights.
-- The CV does not name the model architecture or provide numerical evaluation scores.
+Prior chatbot profile describes reverse engineering Android applications, constructing a dataset of selected mobile-app vulnerabilities, and training and evaluating a deep-learning approach for vulnerability analysis. This research is not listed in the October 2026 CV; retain as owner-provided historical profile information, not externally verified work. Do not invent architecture, benchmark figures, or publication history.
 
 ## Research — GTD Data Analytics
-- Analyzed the Global Terrorism Database (GTD) using big-data tools to derive insights concerning South Asia.
+Earlier profile describes analysis of the Global Terrorism Database with a focus on South Asia. Not listed in the October 2026 CV; treat as owner-provided historical knowledge, without inventing quantitative findings.
 
 ## Research — Stress Detection
-- Designed and evaluated stress-detection models using machine learning algorithms.
+Earlier profile describes designing and evaluating stress-detection models using machine-learning algorithms. Not listed in the October 2026 CV; treat as owner-provided historical knowledge without inventing methods or measured scores.
 
 ## Project — JEdit Customization
-- Extended a Java-based text editor with added modules and re-engineered core functionality.
+Earlier profile describes adding modules and re-engineering functions in a Java-based text editor. Not documented in the October 2026 CV; treat as owner-provided historical project knowledge.
+
+## Additional System Design — Digital Twin AI
+- Designed the assistant to answer recruiter and visitor questions against a curated Markdown professional profile rather than rely solely on general LLM knowledge.
+- Implemented hybrid search: dense retrieval with sentence embeddings and ChromaDB plus BM25 lexical retrieval, combined by reciprocal rank fusion and reranked with a Cross-Encoder.
+- Implemented a multi-provider LLM router with fallbacks across Groq, OpenRouter, and Gemini to improve resilience when one provider fails. Avoid asserting a specific fallback order unless confirmed by code.
+- Integrated Upstash Redis REST for conversation state, signed tokens for conversation access, and frontend persistence for returning visitors.
+- Deployed a Python FastAPI backend on an Oracle Linux VM with systemd supervision, Nginx proxy, HTTPS through Let's Encrypt, and a publicly accessible React/Vite frontend hosted on Cloudflare Pages.
+- Added server health checks, CORS configuration and protected secret storage using environment configuration.
+- Status as of October 2026: live frontend and reachable backend; complete browser end-to-end functionality should be claimed only after tested.
+
+## Core Competencies
+Python (scikit-learn, OpenCV, YOLO), Java (JavaFX, Spring Boot, JFrame), C++, PHP, JavaScript, Laravel, Flutter, Git/GitHub, GitHub Actions CI/CD, Scrum, Power BI, Excel, Seaborn, SQL, SQLite, MySQL, IoT, Bluetooth Low Energy, backend REST APIs, FastAPI, retrieval-augmented generation, ChromaDB, and React. Python RAG stack and its deployment are documented by Digital Twin AI; distinguish professional employment from independent project experience.
 
 ## Honors and Awards
-- **Red Team Regional Winner:** Ignite Cybersecurity Hackathon 2024.
-- **National Finalist:** Ignite Cybersecurity Hackathon 2023 and 2024.
+Red Team Regional Winner, Ignite Cybersecurity Hackathon 2024. National Finalist, Ignite Cybersecurity Hackathon 2023 and 2024.
 
 ## Certifications
-- **Cybersecurity Specialization:** Google, via Coursera.
-- **Machine Learning Specialization:** DeepLearning.AI, via Coursera.
-- **Neural Networks and Deep Learning:** DeepLearning.AI, via Coursera.
+Google Cybersecurity Course (Coursera). Machine Learning Specialization (Coursera / DeepLearning.AI). Neural Networks and Deep Learning (Coursera / DeepLearning.AI).
 
 ## Contact and Public Links
-Contact details, phone number, and personal email are intentionally omitted from this public-facing RAG profile. Verified public portfolio and GitHub links may be added separately when the owner chooses to publish them.
+- Portfolio: https://bilawalkhan775.github.io/
+- GitHub: https://github.com/Bilawalkhan775
+- Digital Twin AI source: https://github.com/Bilawalkhan775/digital-twin-ai
+- Digital Twin AI live demo: https://digital-twin-ai-3gv.pages.dev/
+- Personal phone number and email address are intentionally excluded from this public RAG knowledge file.
 
-## Answering Guidance for the Digital Twin
-- Treat the information above as evidence from the CV, not as independently verified facts.
-- Do not invent employers, dates, client names, technologies, qualifications, model results, project outcomes, or employment status.
-- If asked whether someone has backend experience, cite the PHP REST APIs and relevant portals rather than relying only on general software-engineering experience.
-- If requested information is absent, say that it is not specified in the available professional profile.
-- Avoid exposing personal contact information without explicit authorization.
+## Answering Guidance
+Answer recruiters using this profile as the grounding source; give specific role dates and project examples, without inventing credentials, metrics, present employment, or responsibilities. Distinguish building backend API endpoints from integrating third-party APIs. The public portfolio may be linked, but do not assert its project details without independently verifying them. Earlier knowledge-profile entries not documented in the current CV should be described carefully as owner-provided project context, not as current employment. Do not reveal private configuration, API keys or internal IP addresses. If a detail is absent, say it is not documented.
