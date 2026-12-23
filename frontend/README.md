@@ -1,16 +1,38 @@
-# React + Vite
+# Digital Twin AI — frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React and Vite client for the Digital Twin AI professional portfolio assistant. It supports text conversations, conversation restoration and source-section display. Voice mode is shown as a coming-soon interface.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the backend and index the knowledge base first using the [setup guide](../docs/setup.md). From this directory:
 
-## React Compiler
+```bash
+npm ci
+cp .env.example .env.local
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+For PowerShell, use `Copy-Item .env.example .env.local`.
 
-## Expanding the ESLint configuration
+The default API base URL is http://127.0.0.1:8000. If Vite uses a different port or origin, add that exact origin to the backend's `FRONTEND_ORIGINS` and restart the backend.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_BASE_URL` | Backend origin, without a trailing slash |
+| `VITE_LINKEDIN_URL` | Optional professional profile link |
+
+Vite variables are embedded in browser bundles. Never store API keys, Redis credentials or signing secrets in them.
+
+## Checks and build
+
+```bash
+npm run lint
+npm run build
+npm run preview
+```
+
+`npm run build` produces static output in `dist/`. Set the frontend environment variables for your deployment before building. Production requires an HTTPS API endpoint and matching CORS origins. Preview is a local build check, not the production server.
+
+The client stores a signed conversation token in local storage and uses it to restore history. New Chat clears the local token and starts a new conversation; it does not immediately delete the old server-side session. Sessions expire through the backend retention mechanism.
+
+See the [root README](../README.md) and [architecture](../docs/architecture.md).
