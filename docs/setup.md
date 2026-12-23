@@ -45,6 +45,12 @@ Edit `.env` locally. The committed requirements file is a pinned environment sna
 | `FRONTEND_ORIGINS` | Optional | Comma-separated browser origins; defaults to local Vite origins |
 | `GROQ_MODEL` | Optional | Separate evaluator model, not the default router model |
 | `SIMULATE_GROQ_FAILURE` | Optional | Development fault injection; default false |
+| `HISTORY_MAX_MESSAGES` | Optional | Even count, default 40 (20 turns); recent writes trimmed and reads bounded |
+| `HISTORY_CONTEXT_MAX_CHARS` | Optional | Default 24000 characters of complete previous turns sent as model history |
+| `CHAT_RATE_LIMIT_PER_MINUTE` | Optional | 12 requests per client per worker |
+| `CHAT_GLOBAL_RATE_LIMIT_PER_MINUTE` | Optional | 60 chat requests per worker |
+| `HISTORY_RATE_LIMIT_PER_MINUTE` | Optional | 60 requests per client per worker |
+| `HISTORY_GLOBAL_RATE_LIMIT_PER_MINUTE` | Optional | 300 history requests per worker |
 
 Generate the signing secret with:
 
@@ -113,14 +119,14 @@ Run from the root after indexing:
 python main.py
 ```
 
-This CLI generates answers directly; the web API scope guard and signed tokens are not part of that path.
+The CLI now uses the same request scope guard as the web API; the HTTP request quota and signed tokens are web-only.
 
 ## Testing
 
 Offline checks (no external service calls):
 
 ```bash
-python -m unittest tests.test_llm_firewall -v
+python -m unittest tests.test_llm_firewall tests.test_core_reliability tests.test_api_contract -v
 python -m compileall -q api.py main.py memory.py llm_router.py llm_firewall.py rag tests
 ```
 
@@ -135,7 +141,14 @@ npm run lint
 npm run build
 ```
 
-A successful syntax check or unit test does not establish that the full application or all providers work. Verify startup, chat, session history, source display and provider failover separately.
+Core tests mock Redis and provider calls. Optionally install the local emulator (development-only) and run the Lua execution test:
+
+```bash
+python -m pip install 'fakeredis[lua]'
+python -m unittest tests.test_memory_lua -v
+```
+
+The emulator does not verify the hosted Upstash service; separately verify it with a development database. A successful syntax check or unit test does not establish that the full application or all providers work. Verify startup, chat, session history, source display and provider failover separately.
 
 ## Common problems
 
@@ -146,10 +159,11 @@ A successful syntax check or unit test does not establish that the full applicat
 | Model loading stalls/fails | Check available disk, memory and access to model downloads |
 | Dependency installation fails | Verify Python/Node versions, package availability and platform support |
 | Browser reports a CORS error | Match actual frontend URL in `FRONTEND_ORIGINS` |
+| Chat/history returns HTTP 429 | Wait for the Retry-After interval; check the per-worker quota and trusted proxy client identity |
 | Chat returns HTTP 503 | Check local backend logs, index readiness, Redis access and provider credentials/quotas |
 | Conversation returns 401 or 410 | Start a new chat; token or Redis history may have expired |
 | Frontend works locally but not after deployment | Check build-time API origin and HTTPS/CORS configuration |
 
 ## Deployment notes
 
-A static production frontend can be built using `npm run build`; serve the output in `frontend/dist/`. Configure the backend separately with the generated vector store, model dependencies and private environment variables. Persist the index as needed. Use an HTTPS endpoint, appropriate resource limits and staging validation. This PR intentionally does not add Docker, CI workflows, or change existing hosting configuration.
+A static production frontend can be built using `npm run build`; serve the output in `frontend/dist/`. Configure the backend separately with the generated vector store, model dependencies and private environment variables. Persist the index as needed. Use an HTTPS endpoint, appropriate resource limits and staging validation. The application quota is process-local and resets on worker restart. Configure trusted proxy handling at the serving layer, plus shared rate limiting at the gateway for multiple workers. Docker, CI workflows and hosting configuration are not included in these changes.

@@ -141,6 +141,11 @@ function App() {
           return;
         }
 
+        if (response.status === 429) {
+          setError("Too many history requests. Wait a moment, then refresh.");
+          return;
+        }
+
         if (!response.ok) {
           throw new Error(
             `Could not restore chat history (HTTP ${response.status}).`
@@ -282,6 +287,15 @@ function App() {
             "Click New Chat to start a fresh conversation."
         );
 
+        return;
+      }
+
+      if (response.status === 429) {
+        const retry = Number(response.headers.get("Retry-After"));
+        // The request was rejected before storing a turn; restore its input.
+        setMessages((previous) => previous.slice(0, -1));
+        setInput(question);
+        setError(retry > 0 ? `Too many requests. Try again in ${retry} seconds.` : "Too many requests. Please try again shortly.");
         return;
       }
 

@@ -18,9 +18,10 @@ A conventional portfolio presents static information. Digital Twin AI combines a
 | Hybrid retrieval | BM25 lexical search and ChromaDB vector similarity |
 | Retrieval quality | Reciprocal Rank Fusion and cross-encoder reranking |
 | Multi-provider resilience | Groq, Gemini and OpenRouter with per-conversation provider preference and automatic fallback |
-| Session memory | Upstash Redis with a 24-hour sliding expiration for stored messages |
+| Session memory | Upstash Redis with atomic turn writes, bounded recent history and a 24-hour message expiration |
 | Conversation access | Signed, expiring bearer tokens for chat continuity and history |
-| Scope guard | Deterministic request filtering before the web API invokes retrieval and generation |
+| Scope guard | Deterministic request filtering before web and CLI retrieval and generation |
+| Request quotas | Per-worker sliding-window limits on chat and history requests |
 | Source transparency | Retrieved knowledge section and file metadata returned with answers |
 
 These mechanisms improve relevance and reliability; they do not guarantee that generated answers are factual or that prompt injection is impossible. Separate claim extraction and answer-verification experiments are included but are **not** invoked by the current answer-generation path.
@@ -113,12 +114,14 @@ See the [complete setup guide](docs/setup.md) for configuration, API checks, tro
 
 ```text
 digital-twin-ai/
-├── api.py                 # FastAPI endpoints and conversation tokens
+├── api.py                 # FastAPI endpoints
+├── core/                  # Configuration, tokens, history and rate limiting
 ├── main.py                # Answer generation and terminal chat
 ├── llm_firewall.py        # Deterministic request scope guard
 ├── llm_router.py          # Provider selection and fallback
 ├── memory.py              # Redis session storage
 ├── rag/                   # Retrieval, ingestion and evaluation
+├── experiments/           # Standalone RAG demonstrations
 ├── knowledge/             # Professional Markdown knowledge
 ├── frontend/              # React application
 ├── tests/                 # Unit tests and integration/evaluation scripts
@@ -129,10 +132,10 @@ digital-twin-ai/
 
 ## Testing
 
-The firewall tests do not require credentials or model downloads:
+The firewall and core reliability tests do not require credentials or model downloads:
 
 ```bash
-python -m unittest tests.test_llm_firewall -v
+python -m unittest tests.test_llm_firewall tests.test_core_reliability tests.test_api_contract -v
 python -m compileall -q api.py main.py memory.py llm_router.py llm_firewall.py rag tests
 ```
 
@@ -153,13 +156,13 @@ npm run build
 - Chat messages and retrieved context may be sent to the selected third-party LLM provider; session messages are stored via Upstash Redis.
 - Never commit `.env` files, API keys, signing secrets or generated vector indexes.
 - Conversation tokens protect access to a session but are not user authentication.
-- Public deployment requires additional operational safeguards such as HTTPS, rate limits, monitoring and review of data retention.
+- Chat and history have process-local request quotas; production still needs shared gateway/distributed rate limits across workers, HTTPS, monitoring and a data retention review.
 
 ## Roadmap
 
 - Improve offline and integration test coverage and CI.
 - Add reproducible container-based development and deployment.
-- Add request quotas and stronger session protections.
+- Add distributed request quotas and stronger session protections.
 - Evaluate optional answer verification in the live generation flow.
 - Implement and test voice interaction.
 
