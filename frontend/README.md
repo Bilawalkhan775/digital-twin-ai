@@ -33,6 +33,6 @@ npm run preview
 
 `npm run build` produces static output in `dist/`. Set the frontend environment variables for your deployment before building. Production requires an HTTPS API endpoint and matching CORS origins. Preview is a local build check, not the production server.
 
-The client stores a signed conversation token in local storage and uses it to restore history. New Chat clears the local token and starts a new conversation; it does not immediately delete the old server-side session. Sessions expire through the backend retention mechanism.
+The client stores a signed conversation token in local storage and uses it to restore history. New Chat clears the local token and starts a new conversation; it does not immediately delete the old server-side session. The backend retains a bounded recent history and sessions expire through its retention mechanism. The client displays a retry message if request quotas are exceeded.
 
 See the [root README](../README.md) and [architecture](../docs/architecture.md).

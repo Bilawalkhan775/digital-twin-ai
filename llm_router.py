@@ -1,14 +1,9 @@
 
 import os
-import requests
+import logging
 from memory import redis, SESSION_TTL
 
-from groq import Groq
-from google import genai
-from google.genai import types
-from dotenv import load_dotenv
-
-load_dotenv()
+logger = logging.getLogger(__name__)
 
 def normalize_llm_text(text):
     """Replace unusual Unicode spaces with regular spaces."""
@@ -27,6 +22,7 @@ def normalize_llm_text(text):
 # ----------------------------------
 
 def ask_groq(messages):
+    from groq import Groq
 
     if os.getenv("SIMULATE_GROQ_FAILURE") == "true":
         raise ConnectionError("Simulated Groq outage")
@@ -58,6 +54,8 @@ def ask_groq(messages):
 # ----------------------------------
 
 def ask_gemini(messages):
+    from google import genai
+    from google.genai import types
 
     contents = []
     system_instructions = []
@@ -115,6 +113,7 @@ def ask_gemini(messages):
 # ----------------------------------
 
 def ask_openrouter(messages):
+    import requests
 
     response = requests.post(
         "https://openrouter.ai/api/v1/chat/completions",
@@ -151,7 +150,11 @@ def ask_ai(messages, conversation_id):
     }
 
     provider_key = f"chat:{conversation_id}:provider"
-    active_provider = redis.get(provider_key)
+    try:
+        active_provider = redis.get(provider_key)
+    except Exception as error:
+        logger.warning("Provider preference unavailable (%s).", type(error).__name__)
+        active_provider = None
 
     if isinstance(active_provider, bytes):
         active_provider = active_provider.decode()
@@ -172,20 +175,21 @@ def ask_ai(messages, conversation_id):
             answer = handler(messages)
 
             if not isinstance(answer, str) or not answer.strip():
+                logger.warning("Provider %s returned an empty response.", name)
                 continue
 
             # Normalize responses from all LLM providers.
             answer = normalize_llm_text(answer)
 
-            redis.setex(
-                provider_key,
-                SESSION_TTL,
-                name
-            )
+            try:
+                redis.setex(provider_key, SESSION_TTL, name)
+            except Exception as error:
+                logger.warning("Could not store provider preference (%s).", type(error).__name__)
 
             return answer, name
 
-        except Exception:
+        except Exception as error:
+            logger.warning("Provider %s failed (%s).", name, type(error).__name__)
             continue
 
     return None, None

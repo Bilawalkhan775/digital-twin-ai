@@ -2,10 +2,13 @@
 from memory import (
     create_conversation,
     get_history,
-    save_message
+    save_turn
 )
 
 from llm_router import ask_ai
+from core.config import history_context_max_chars
+from core.history import recent_prompt_history
+from llm_firewall import inspect_message
 
 from rag.context import (
     RAGService,
@@ -41,7 +44,7 @@ def build_messages(question, history, context):
         }
     ]
 
-    messages.extend(history)
+    messages.extend(recent_prompt_history(history, history_context_max_chars()))
 
     user_content = (
         "Use the retrieved professional knowledge to "
@@ -168,11 +171,15 @@ def main():
             continue
 
         try:
-            result = generate_answer(
-                question=question,
-                conversation_id=conversation_id,
-                rag=rag
-            )
+            decision = inspect_message(question)
+            if decision.allowed:
+                result = generate_answer(
+                    question=question,
+                    conversation_id=conversation_id,
+                    rag=rag
+                )
+            else:
+                result = {"answer": decision.response, "provider": "firewall", "sources": []}
 
             answer = result["answer"]
             provider = result["provider"]
@@ -180,27 +187,14 @@ def main():
             print(f"\nDigital Twin ({provider}): {answer}")
 
             # Only store the real question and response.
-            save_message(
-                conversation_id,
-                "user",
-                question
-            )
-
-            save_message(
-                conversation_id,
-                "assistant",
-                answer
-            )
+            save_turn(conversation_id, question, answer)
 
             display_sources(result["sources"])
 
             print()
 
         except Exception as error:
-            print(
-                "\n[Application Error]",
-                str(error)
-            )
+            print(f"\n[Application Error] {type(error).__name__}: Unable to generate a response.")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ Digital Twin AI is a scoped professional portfolio assistant. The source current
 5. The provider router attempts configured providers, starting with the session's last successful provider when present.
 6. The API stores user/assistant messages and returns the answer, provider, retrieved source metadata and renewed access token.
 
-The terminal entry point calls the generation service directly and does not use the web API's request-scope guard or conversation-token mechanism.
+The terminal entry point uses the same request scope guard but does not require HTTP rate limiting or conversation tokens.
 
 ## Knowledge ingestion and retrieval
 
@@ -36,7 +36,7 @@ flowchart LR
 - `rag/context.py` formats retrieved text and the professional-scope system prompt.
 - `main.py` supplies the top five retrieved results and conversation history to the selected LLM.
 
-The returned source metadata identifies **retrieved passages**, not an independent verification of each generated claim. There are additional claim extraction, answer guard and faithfulness evaluator modules; they are not part of the default generation path. Some standalone RAG files are development experiments.
+The returned source metadata identifies **retrieved passages**, not an independent verification of each generated claim. There are additional claim extraction, answer guard and faithfulness evaluator modules; they are not part of the default generation path. Standalone embedding, hybrid search and reranking demos live in [experiments](../experiments/README.md), with compatibility entry points in rag/.
 
 The vector store is generated locally and excluded from Git. Rebuild it after editing knowledge. Stop the running application before rebuilding so readers do not use inconsistent cached documents while the collection is replaced.
 
@@ -57,7 +57,9 @@ Default order is Groq → Gemini → OpenRouter. Providers with no API key are s
 - The history TTL is 24 hours after a stored message; the provider preference has its own 24-hour TTL.
 - History requests validate the bearer token and return HTTP 410 for expired/empty sessions.
 - Tokens are renewed on successful chat/history responses; the client stores the token locally.
-- The current implementation has no server-side conversation-length cap or public request quota.
+- The storage layer atomically appends a complete turn, trims to the last 40 messages by default, and refreshes TTL using a single Redis Lua operation. Legacy sessions are bounded on read. The prior-message context includes only newest complete turns within the configurable character budget (default 24,000); this budget excludes system and retrieved context.
+
+Chat and history have separate sliding-window limits, checked before provider or Redis calls on accepted endpoint requests. Default chat quotas are 12 per client and 60 per worker per minute; history quotas are 60 and 300 respectively. Rejected requests return HTTP 429 and Retry-After. Client identity comes from the ASGI request, not arbitrary forwarded headers. Per-worker quotas are not shared between processes/replicas; configure a trusted proxy and a shared gateway limiter for production. Concurrent requests to one conversation may still generate using overlapping prior history.
 
 ## API surface
 
@@ -70,6 +72,6 @@ Default order is Groq → Gemini → OpenRouter. Providers with no API key are s
 
 ## Operational considerations
 
-The index, Python dependencies and pretrained model weights must be available at startup. The application's current architecture also depends on Upstash Redis and at least one external provider. Configure HTTPS, restricted frontend origins, resource limits, rate limiting, provider budgets and non-production evaluation credentials before exposing it publicly.
+The index, Python dependencies and pretrained model weights must be available at startup. The application's current architecture also depends on Upstash Redis and at least one external provider. Configure HTTPS, restricted frontend origins, resource limits, shared gateway rate limiting, provider budgets and non-production evaluation credentials before exposing it publicly.
 
 The guard is a first-line request filter rather than proof against adversarial input. Use a separate, reviewed public knowledge set and avoid collecting private visitor data in the assistant.
