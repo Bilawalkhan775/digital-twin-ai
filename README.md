@@ -78,6 +78,8 @@ docker compose up --build --wait --wait-timeout 600
 
 Open http://localhost:5173 (API readiness: http://localhost:8000/api/health). The first start downloads CPU retrieval models and builds the index. See the [Docker and CI guide](docs/docker.md) for details, health checks, and native Windows PowerShell instructions. The existing native setup is still supported.
 
+For an optional manual cloud deployment and secret-free image publication, see [Google Cloud Run deployment](docs/cloud-run.md).
+
 ## Run locally without Docker
 
 You need Python and a virtual environment, a Node.js version compatible with the pinned frontend dependencies, npm, an Upstash Redis database, and at least one supported LLM provider API key. An initial model download and local disk space for the vector store are also required.
