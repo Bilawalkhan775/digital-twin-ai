@@ -97,6 +97,31 @@ class MemoryTests(unittest.TestCase):
         backend.lrange.assert_called_once_with("chat:abc", -4, -1)
         self.assertEqual(result, [{"role": "user", "content": "hello"}, {"role": "assistant", "content": "world"}])
 
+    def test_turn_metadata_round_trip_and_display_only_fields(self):
+        backend = Mock()
+        sources = [{"section": "Project", "source": "profile.md", "text": "not stored"},
+                   {"section": None, "source": "bad"}]
+        with patch.object(memory, "redis", backend):
+            memory.save_turn("abc", "question", "answer", provider="Groq", sources=sources)
+            args = backend.eval.call_args.kwargs["args"]
+            backend.lrange.return_value = args[2:]
+            history = memory.get_history("abc")
+        self.assertEqual(history[1], {"role": "assistant", "content": "answer",
+                                     "provider": "Groq",
+                                     "sources": [{"section": "Project", "source": "profile.md"}]})
+        self.assertEqual(recent_prompt_history(history, 100),
+                         [{"role": "user", "content": "question"}, {"role": "assistant", "content": "answer"}])
+
+    def test_malformed_metadata_and_user_metadata_are_ignored(self):
+        backend = Mock()
+        backend.lrange.return_value = [
+            {"role": "user", "content": "hello", "provider": "Groq"},
+            {"role": "assistant", "content": "world", "provider": [], "sources": "invalid"},
+        ]
+        with patch.object(memory, "redis", backend):
+            self.assertEqual(memory.get_history("abc"),
+                             [{"role": "user", "content": "hello"}, {"role": "assistant", "content": "world"}])
+
     def test_legacy_single_message_and_delete(self):
         backend = Mock()
         with patch.object(memory, "redis", backend):
@@ -104,6 +129,14 @@ class MemoryTests(unittest.TestCase):
             memory.delete_conversation("abc")
         backend.eval.assert_called_once()
         backend.delete.assert_called_once_with("chat:abc", "chat:abc:provider")
+
+
+class IngestionTests(unittest.TestCase):
+    def test_answering_guidance_is_not_indexed(self):
+        from rag.ingest import chunk_document
+        document = {"source": "profile.md", "content": "# Profile\n\n## Project\nFacts\n\n## Answering Guidance\nInstructions\n"}
+        chunks = chunk_document(document)
+        self.assertEqual([item["section"] for item in chunks], ["Project"])
 
 
 class PromptHistoryTests(unittest.TestCase):

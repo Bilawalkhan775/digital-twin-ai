@@ -50,6 +50,7 @@ def chunk_document(document, max_words=120):
         # Exclude behavioral instructions from retrieved knowledge
         excluded_sections = {
             "Answering Guidance for the Digital Twin",
+            "Answering Guidance",
             "Contact and Public Links"
         }
 

@@ -187,7 +187,8 @@ def main():
             print(f"\nDigital Twin ({provider}): {answer}")
 
             # Only store the real question and response.
-            save_turn(conversation_id, question, answer)
+            save_turn(conversation_id, question, answer,
+                      provider=provider, sources=result["sources"])
 
             display_sources(result["sources"])
 

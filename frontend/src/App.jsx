@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import "./App.css";
+import { formatAnswer, displaySources } from "./presentation.js";
 
 // ==========================================
 // CONFIGURATION
@@ -19,10 +20,10 @@ const STORAGE_KEY = "digital-twin-access-token";
 // ==========================================
 
 const STARTER_QUESTIONS = [
-  "What projects has Bilawal worked on?",
-  "What are his technical skills?",
-  "Tell me about his work experience.",
-  "What backend development experience does he have?",
+  "What is Bilawal’s current role and work experience?",
+  "What experience does he have with Odoo and ERP development?",
+  "What backend APIs has Bilawal developed?",
+  "Explain Bilawal’s AI and RAG project.",
 ];
 
 // ==========================================
@@ -49,6 +50,58 @@ function Icon({ name, size = 20 }) {
     linkedin: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7.5 10v7M7.5 7v.01M12 17v-7h3a3 3 0 0 1 3 3v4M12 13a3 3 0 0 1 3-3"/></>,
   };
   return <svg {...common}>{shapes[name]}</svg>;
+}
+
+function AssistantDetails({ message }) {
+  const sources = displaySources(message.sources);
+  if (!message.provider && sources.length === 0) return null;
+  return (
+    <div className="message-details">
+      {message.provider && (
+        <span className="provider-label">
+          {message.provider === "firewall" ? "Portfolio scope" : `Powered by ${message.provider}`}
+        </span>
+      )}
+      {sources.length > 0 && (
+        <details className="sources">
+          <summary>Retrieved references ({sources.length})</summary>
+          <ol className="source-list">
+            {sources.map(source => (
+              <li key={source.number}>
+                <strong>Source {source.number} · {source.section}</strong>
+                <small>{source.file}</small>
+              </li>
+            ))}
+          </ol>
+          <p className="source-note">Retrieved profile passages, not independent fact checks.</p>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function ChatMessage({ message }) {
+  const assistant = message.role === "assistant";
+  return (
+    <div className={`message-row ${message.role}`}>
+      <div className="message-avatar" aria-hidden="true">{assistant ? <Icon name="brain" size={21}/> : "U"}</div>
+      <div className="message-content">
+        <div className="message-author">{assistant ? "Digital Twin AI" : "You"}</div>
+        <div className="message-text">
+          {assistant ? (
+            <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={["img"]}
+              components={{
+                table: ({ children }) => <div className="markdown-table-wrapper" tabIndex={0} role="region" aria-label="Scrollable answer table"><table>{children}</table></div>,
+                a: ({ children, href }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
+              }}>
+              {formatAnswer(message.content)}
+            </ReactMarkdown>
+          ) : message.content}
+        </div>
+        {assistant && <AssistantDetails message={message}/>}
+      </div>
+    </div>
+  );
 }
 
 function App() {
@@ -281,11 +334,9 @@ function App() {
         response.status === 410
       ) {
         updateAccessToken(null);
-
-        setError(
-          "Your previous conversation has expired. " +
-            "Click New Chat to start a fresh conversation."
-        );
+        setMessages([]);
+        setInput(question);
+        setError("Your previous conversation expired. Send your question to start a new conversation.");
 
         return;
       }
@@ -331,7 +382,10 @@ function App() {
     } catch (err) {
       if (err.name !== "AbortError") {
         console.error("Chat request failed:", err);
-
+        if (generation !== chatGenerationRef.current) return;
+        // Don't leave a failed optimistic message as an unanswered duplicate.
+        setMessages(previous => previous.slice(0, -1));
+        setInput(question);
         setError(
           err.message ||
             "Connection failed. Please try again."
@@ -398,7 +452,7 @@ function App() {
         <div className="profile-card">
           <div className="profile-avatar"><Icon name="brain" size={36}/></div>
           <h2>Muhammad Bilawal Khan</h2>
-          <p>Software Engineer</p><small>Backend · AI · Full-Stack</small>
+          <p>ERP Developer &amp; Project Coordinator</p><small>Odoo 18 · Backend · AI</small>
         </div>
         <nav className="side-nav" aria-label="Assistant modes">
           <button type="button" className={selectedMode === "chat" ? "nav-item active" : "nav-item"} onClick={() => setSelectedMode("chat")}><Icon name="chat"/> Chatbot</button>
@@ -409,33 +463,25 @@ function App() {
       </aside>
       <div className="main-column">
         <header className="top-links">
-          <span className="status-label"><span className="status-dot"/> Portfolio assistant</span>
+          <span className="status-label">Muhammad Bilawal Khan · Professional portfolio</span>
           <div className="top-link-group">{links.map(link => link.href ? <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="top-link">{linkContent(link,true)}</a> : <span key={link.label} className="top-link top-link-disabled" title="LinkedIn profile URL not configured">{linkContent(link,true)}</span>)}</div>
         </header>
         <div className="content-panel">
           <section className="hero-section">
             <div className="hero-icon"><Icon name="brain" size={47}/></div>
             <h1>Digital Twin <span>AI</span></h1>
-            <p className="hero-subtitle">Your AI-powered professional assistant</p>
-            <p className="hero-description">Explore my background, skills, projects, experience, and more.</p>
-            <div className="mode-grid">
-              <button type="button" className={selectedMode === "chat" ? "mode-card selected" : "mode-card"} onClick={() => setSelectedMode("chat")}>
-                <span className="mode-icon"><Icon name="chat" size={32}/></span><span className="mode-info"><strong>Chatbot</strong><small>Chat with my AI twin about professional experience and projects.</small></span>{selectedMode === "chat" && <span className="selected-check"><Icon name="check" size={15}/></span>}
-              </button>
-              <button type="button" className={selectedMode === "voice" ? "mode-card selected" : "mode-card"} onClick={() => setSelectedMode("voice")}>
-                <span className="mode-icon voice-icon"><Icon name="mic" size={32}/></span><span className="mode-info"><strong>Voice Bot</strong><small>Have a natural conversation using voice.</small></span><span className="soon-badge">Coming Soon</span>
-              </button>
-            </div>
+            <p className="hero-subtitle">Explore Bilawal’s professional experience</p>
+            <p className="hero-description">Ask about his skills, work history and technical projects.</p>
           </section>
           {selectedMode === "chat" ? (
             <section className="chat-window" aria-label="Chat with Digital Twin AI">
-              <div className="chat-window-head"><span><span className="chat-online"/> AI Chat Assistant</span><button type="button" className="new-chat-button" onClick={startNewChat}><Icon name="plus" size={16}/> New Chat</button></div>
+              <div className="chat-window-head"><span>AI Chat Assistant</span><button type="button" className="new-chat-button" onClick={startNewChat}><Icon name="plus" size={16}/> New Chat</button></div>
               <div className="chat-scroller">
                 {restoringHistory ? <div className="empty-chat"><div className="typing-indicator"><span/><span/><span/></div><p>Restoring your conversation...</p></div>
-                : messages.length === 0 ? <div className="empty-chat"><div className="assistant-greeting"><span className="greeting-avatar"><Icon name="brain" size={23}/></span><div><strong>Hello! I'm Digital Twin AI. 👋</strong><p>I'm the AI-powered professional assistant of Muhammad Bilawal Khan. Ask me about my background, skills, experience, and projects.</p></div></div><div className="suggestion-list">{STARTER_QUESTIONS.map(question => <button type="button" key={question} onClick={() => sendMessage(question)} disabled={loading || restoringHistory}>{question}<span>↗</span></button>)}</div></div>
-                : <div className="message-list">{messages.map((message,index) => <div className={`message-row ${message.role}`} key={index}><div className="message-avatar">{message.role === "user" ? "U" : <Icon name="brain" size={21}/>}</div><div className="message-content"><div className="message-author">{message.role === "user" ? "You" : "Digital Twin AI"}</div><div className="message-text">{message.role === "assistant" ? <ReactMarkdown remarkPlugins={[remarkGfm]} components={{table: ({children}) => <div className="markdown-table-wrapper"><table>{children}</table></div>,a: ({children,href}) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>}}>{message.content}</ReactMarkdown> : message.content}</div>{message.role === "assistant" && <div className="message-details">{message.provider && <span className="provider-label">{message.provider === "firewall" ? "Portfolio guardrail" : `Powered by ${message.provider}`}</span>}{message.sources?.length > 0 && <details className="sources"><summary>View sources ({message.sources.length})</summary><ul>{message.sources.map((source,i) => <li key={i}>{source.section}</li>)}</ul></details>}</div>}</div></div>)}{loading && <div className="message-row assistant"><div className="message-avatar"><Icon name="brain" size={21}/></div><div className="message-content"><div className="typing-indicator"><span/><span/><span/></div></div></div>}<div ref={bottomRef}/></div>}
+                : messages.length === 0 ? <div className="empty-chat"><div className="assistant-greeting"><span className="greeting-avatar"><Icon name="brain" size={23}/></span><div><strong>Hello! I'm Digital Twin AI. 👋</strong><p>I’m Bilawal Khan’s AI portfolio assistant. Ask me about his work experience, ERP development, technical skills or projects.</p></div></div><div className="suggestion-list">{STARTER_QUESTIONS.map(question => <button type="button" key={question} onClick={() => sendMessage(question)} disabled={loading || restoringHistory}>{question}<span>↗</span></button>)}</div></div>
+                : <div className="message-list" role="log" aria-live="polite" aria-label="Conversation">{messages.map((message, index) => <ChatMessage key={index} message={message}/>)}{loading && <div className="message-row assistant"><div className="message-avatar"><Icon name="brain" size={21}/></div><div className="message-content"><div className="typing-indicator"><span/><span/><span/></div></div></div>}<div ref={bottomRef}/></div>}
               </div>
-              <footer className="chat-footer">{error && <div className="error-message" role="alert">{error}</div>}<form className="composer" onSubmit={handleSubmit}><textarea ref={inputRef} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => {if(event.key === "Enter" && !event.shiftKey){event.preventDefault(); if(!loading && !restoringHistory) sendMessage(input);}}} placeholder={restoringHistory ? "Restoring conversation..." : "Ask a question about my professional profile..."} rows={1} maxLength={2000} disabled={loading || restoringHistory}/><button type="submit" className="send-button" disabled={!input.trim() || loading || restoringHistory} aria-label="Send message"><Icon name="send" size={20}/></button></form><p className="disclaimer">AI-generated answers based on documented professional information.</p></footer>
+              <footer className="chat-footer">{error && <div className="error-message" role="alert">{error}</div>}<form className="composer" onSubmit={handleSubmit}><textarea ref={inputRef} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => {if(event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing){event.preventDefault(); if(!loading && !restoringHistory) sendMessage(input);}}} aria-label="Your question about Bilawal" placeholder={restoringHistory ? "Restoring conversation..." : "Ask about Bilawal’s professional experience..."} rows={1} maxLength={2000} disabled={loading || restoringHistory}/><button type="submit" className="send-button" disabled={!input.trim() || loading || restoringHistory} aria-label="Send message"><Icon name="send" size={20}/></button></form><p className="disclaimer">AI-generated answers may be inaccurate. Messages are processed by AI providers and stored for conversation continuity. Avoid sharing confidential information.</p></footer>
             </section>
           ) : <section className="chat-window voice-panel"><div className="voice-orb"><Icon name="mic" size={54}/></div><span className="soon-badge">Coming Soon</span><h2>Voice conversations are on the way.</h2><p>Talk with Digital Twin AI naturally using your voice. This feature is in development.</p><button type="button" onClick={() => setSelectedMode("chat")}>Continue with Chatbot</button></section>}
         </div>

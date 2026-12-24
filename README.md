@@ -6,6 +6,10 @@ An AI-powered professional portfolio assistant that lets recruiters and collabor
 
 > Project status: source implementation under active development. The original Oracle Cloud backend is no longer hosted; the hosted frontend may not have a working API. A replacement host has not yet been selected. Voice conversation is planned, not implemented.
 
+## About the developer
+
+Muhammad Bilawal Khan is an ERP Developer and Project Coordinator at Top Tier Ventures (October 2026–present, owner-confirmed December 2026). His public professional scope includes Odoo 18 ERP development and QA, alongside prior backend, mobile, web and independent AI projects. The assistant’s knowledge base intentionally excludes private client and company details.
+
 ## Why this project exists
 
 A conventional portfolio presents static information. Digital Twin AI combines a public professional knowledge base with conversational retrieval so visitors can ask specific questions about technical experience, projects and skills. It is designed to stay within that scope instead of behaving as a general-purpose assistant.
@@ -22,7 +26,7 @@ A conventional portfolio presents static information. Digital Twin AI combines a
 | Conversation access | Signed, expiring bearer tokens for chat continuity and history |
 | Scope guard | Deterministic request filtering before web and CLI retrieval and generation |
 | Request quotas | Per-worker sliding-window limits on chat and history requests |
-| Source transparency | Retrieved knowledge section and file metadata returned with answers |
+| Source transparency | Retrieved knowledge section and file metadata returned with answers and retained in new conversation history |
 
 These mechanisms improve relevance and reliability; they do not guarantee that generated answers are factual or that prompt injection is impossible. Separate claim extraction and answer-verification experiments are included but are **not** invoked by the current answer-generation path.
 
@@ -162,6 +166,7 @@ For the frontend:
 cd frontend
 npm ci
 npm run lint
+npm test
 npm run build
 ```
 

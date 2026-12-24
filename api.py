@@ -74,7 +74,7 @@ async def lifespan(app: FastAPI):
         rag_service = None
 
 
-app = FastAPI(title="Digital Twin AI API", version="1.2.0", lifespan=lifespan)
+app = FastAPI(title="Digital Twin AI API", version="1.3.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(settings.frontend_origins),
@@ -105,6 +105,8 @@ class ChatResponse(BaseModel):
 class HistoryMessage(BaseModel):
     role: str
     content: str
+    provider: str | None = None
+    sources: list[SourceInfo] = Field(default_factory=list)
 
 
 class HistoryResponse(BaseModel):
@@ -166,7 +168,10 @@ def chat(request: ChatRequest, authorization: str | None = Header(default=None))
                 for source in result["sources"]
             ]
 
-        save_turn(conversation_id, question, answer)
+        save_turn(
+            conversation_id, question, answer,
+            provider=provider, sources=[source.model_dump() for source in sources],
+        )
         return ChatResponse(
             answer=answer,
             conversation_id=conversation_id,
