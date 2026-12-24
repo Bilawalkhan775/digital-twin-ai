@@ -2,9 +2,9 @@
 
 An AI-powered professional portfolio assistant that lets recruiters and collaborators explore Muhammad Bilawal Khan's skills, experience and projects through a conversational interface.
 
-[Portfolio](https://bilawalkhan775.github.io/) · [LinkedIn](https://www.linkedin.com/in/muhammad-bilawal-khan-ba7653376/) · [Hosted demo](https://digital-twin-ai-3gv.pages.dev/) · [Architecture](docs/architecture.md) · [Setup guide](docs/setup.md)
+[Portfolio](https://bilawalkhan775.github.io/) · [LinkedIn](https://www.linkedin.com/in/muhammad-bilawal-khan-ba7653376/) · [Previously hosted frontend](https://digital-twin-ai-3gv.pages.dev/) · [Architecture](docs/architecture.md) · [Setup guide](docs/setup.md)
 
-> Project status: source implementation under active development. The hosted demo URL is configured in the project; its availability is not guaranteed. Voice conversation is planned, not implemented.
+> Project status: source implementation under active development. The original Oracle Cloud backend is no longer hosted; the hosted frontend may not have a working API. A replacement host has not yet been selected. Voice conversation is planned, not implemented.
 
 ## Why this project exists
 
@@ -64,7 +64,17 @@ See [architecture details](docs/architecture.md) for retrieval, memory and failo
 | Session storage | Upstash Redis REST API |
 | Validation | Python unittest, manual integration and evaluation scripts |
 
-## Run locally
+## Run locally with Docker
+
+With Docker Desktop / Compose v2, configure a local `.env` using `.env.example`, then run:
+
+```bash
+docker compose up --build --wait --wait-timeout 600
+```
+
+Open http://localhost:5173 (API readiness: http://localhost:8000/api/health). The first start downloads CPU retrieval models and builds the index. See the [Docker and CI guide](docs/docker.md) for details, health checks, and native Windows PowerShell instructions. The existing native setup is still supported.
+
+## Run locally without Docker
 
 You need Python and a virtual environment, a Node.js version compatible with the pinned frontend dependencies, npm, an Upstash Redis database, and at least one supported LLM provider API key. An initial model download and local disk space for the vector store are also required.
 
@@ -125,6 +135,10 @@ digital-twin-ai/
 ├── knowledge/             # Professional Markdown knowledge
 ├── frontend/              # React application
 ├── tests/                 # Unit tests and integration/evaluation scripts
+├── scripts/               # Container startup
+├── Dockerfile             # CPU-only backend image
+├── compose.yaml           # Local backend and frontend stack
+├── .github/workflows/     # Automated CI checks
 ├── docs/                  # Technical documentation
 ├── .env.example           # Backend configuration template
 └── requirements.txt       # Python dependency snapshot
@@ -135,7 +149,8 @@ digital-twin-ai/
 The firewall and core reliability tests do not require credentials or model downloads:
 
 ```bash
-python -m unittest tests.test_llm_firewall tests.test_core_reliability tests.test_api_contract -v
+python -m pip install -r requirements-test.txt
+python -m unittest tests.test_llm_firewall tests.test_core_reliability tests.test_api_contract tests.test_memory_lua tests.test_container_start -v
 python -m compileall -q api.py main.py memory.py llm_router.py llm_firewall.py rag tests
 ```
 
@@ -160,8 +175,8 @@ npm run build
 
 ## Roadmap
 
-- Improve offline and integration test coverage and CI.
-- Add reproducible container-based development and deployment.
+- Expand automated regression and integration test coverage.
+- Validate the container setup on the eventual replacement hosting platform.
 - Add distributed request quotas and stronger session protections.
 - Evaluate optional answer verification in the live generation flow.
 - Implement and test voice interaction.

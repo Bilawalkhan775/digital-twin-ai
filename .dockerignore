@@ -1,0 +1,20 @@
+# Deny by default; only allow source and manifests needed by the backend image.
+**
+!Dockerfile
+!requirements-api.txt
+!requirements-runtime.txt
+!api.py
+!main.py
+!memory.py
+!llm_router.py
+!llm_firewall.py
+!core/
+!core/*.py
+!rag/
+!rag/*.py
+!knowledge/
+!knowledge/*.md
+!knowledge/**/
+!knowledge/**/*.md
+!scripts/
+!scripts/container_start.py

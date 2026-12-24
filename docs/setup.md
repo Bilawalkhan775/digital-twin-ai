@@ -1,6 +1,6 @@
 # Local setup and verification
 
-This guide describes the current repository layout and configuration. It does not require moving source files or changing the production deployment.
+This guide covers the existing native development workflow. For a container-based setup, see [Docker development and CI](docker.md). The previous Oracle Cloud backend is no longer hosted; public redeployment is a separate step.
 
 ## Prerequisites
 
@@ -166,4 +166,4 @@ The emulator does not verify the hosted Upstash service; separately verify it wi
 
 ## Deployment notes
 
-A static production frontend can be built using `npm run build`; serve the output in `frontend/dist/`. Configure the backend separately with the generated vector store, model dependencies and private environment variables. Persist the index as needed. Use an HTTPS endpoint, appropriate resource limits and staging validation. The application quota is process-local and resets on worker restart. Configure trusted proxy handling at the serving layer, plus shared rate limiting at the gateway for multiple workers. Docker, CI workflows and hosting configuration are not included in these changes.
+A static production frontend can be built using `npm run build`; serve the output in `frontend/dist/`. Configure the backend separately with the generated vector store, model dependencies and private environment variables. Persist the index as needed. Use an HTTPS endpoint, appropriate resource limits and staging validation. The application quota is process-local and resets on worker restart. Configure trusted proxy handling at the serving layer, plus shared rate limiting at the gateway for multiple workers. See [the Docker and CI guide](docker.md) for the portable container setup. Hosting-specific configuration and public deployment remain future work.

@@ -39,7 +39,7 @@ Backend: Python and FastAPI. Frontend: React and Vite, deployed on Cloudflare Pa
 Retrieval: ChromaDB vector store; SentenceTransformer embeddings (all-MiniLM-L6-v2); BM25 keyword search; reciprocal rank fusion; Cross-Encoder reranking (ms-marco-MiniLM-L6-v2). Structured profile passages are retrieved before LLM generation.
 AI providers: Groq primary, with OpenRouter and Google Gemini fallback routing; provider-failover behavior tested in development.
 Memory and security: Upstash Redis conversation history, signed conversation access tokens, CORS configuration, environment-based secret management, and browser conversation restoration.
-Deployment: Oracle Cloud Linux VM, CPU-only PyTorch, systemd service, Nginx reverse proxy, DuckDNS hostname, Let's Encrypt HTTPS, and Cloudflare Pages. A health endpoint and live chat interaction were tested.
+Previous deployment: Oracle Cloud Linux VM, CPU-only PyTorch, systemd service, Nginx reverse proxy, DuckDNS hostname, Let's Encrypt HTTPS, and Cloudflare Pages. A health endpoint and live chat interaction were tested. The Oracle Cloud backend is no longer hosted; a replacement hosting provider has not been selected.
 Live demo: https://digital-twin-ai-3gv.pages.dev/
 Repository: https://github.com/Bilawalkhan775/digital-twin-ai
 Important scope: Do not claim a production-scale deployment, voice integration, quantitative performance improvements, or formal security certification for Digital Twin AI unless separately verified.

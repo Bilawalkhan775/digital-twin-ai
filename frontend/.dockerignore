@@ -1,0 +1,17 @@
+# Static build only; environment files and local artifacts never enter the image.
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!index.html
+!vite.config.js
+!public/
+!public/**
+!src/
+!src/**
+# Explicit exclusions even inside allowed folders.
+**/.env*
+**/node_modules/
+**/.git/
+**/*.pem
+**/*.key

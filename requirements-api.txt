@@ -1,0 +1,7 @@
+# Shared HTTP API / offline-test dependencies, aligned to requirements.txt.
+fastapi==0.162.0
+httpx==0.28.1
+httpx2==2.16.0
+itsdangerous==2.2.0
+pydantic==2.14.1
+python-dotenv==1.2.4
