@@ -138,6 +138,7 @@ Frontend validation:
 cd frontend
 npm ci
 npm run lint
+npm test
 npm run build
 ```
 
@@ -148,7 +149,7 @@ python -m pip install 'fakeredis[lua]'
 python -m unittest tests.test_memory_lua -v
 ```
 
-The emulator does not verify the hosted Upstash service; separately verify it with a development database. A successful syntax check or unit test does not establish that the full application or all providers work. Verify startup, chat, session history, source display and provider failover separately.
+The emulator does not verify the hosted Upstash service; separately verify it with a development database. A successful syntax check or unit test does not establish that the full application or all providers work. Verify startup, chat, session history, source display and provider failover separately. For new conversations, verify that provider and retrieved references also restore on refresh. Older stored messages do not have this metadata and cannot recover it retroactively.
 
 ## Common problems
 

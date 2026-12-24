@@ -9,7 +9,7 @@ Digital Twin AI is a scoped professional portfolio assistant. The source current
 3. The request scope guard (`llm_firewall.py`) filters clearly unrelated tasks and some instruction-override attempts. Blocked requests return a predefined answer without using RAG or an LLM.
 4. The generation service loads relevant evidence and previous conversation history.
 5. The provider router attempts configured providers, starting with the session's last successful provider when present.
-6. The API stores user/assistant messages and returns the answer, provider, retrieved source metadata and renewed access token.
+6. The API atomically stores user/assistant messages with bounded assistant provider and source display metadata, then returns the answer, provider, retrieved source metadata and renewed access token. Older history records without that metadata still restore their text. Only role and content are used as conversation context for subsequent LLM calls.
 
 The terminal entry point uses the same request scope guard but does not require HTTP rate limiting or conversation tokens.
 
@@ -36,7 +36,7 @@ flowchart LR
 - `rag/context.py` formats retrieved text and the professional-scope system prompt.
 - `main.py` supplies the top five retrieved results and conversation history to the selected LLM.
 
-The returned source metadata identifies **retrieved passages**, not an independent verification of each generated claim. There are additional claim extraction, answer guard and faithfulness evaluator modules; they are not part of the default generation path. Standalone embedding, hybrid search and reranking demos live in [experiments](../experiments/README.md), with compatibility entry points in rag/.
+The returned source metadata identifies **retrieved passages** in retrieval order, not an independent verification of each generated claim. There are additional claim extraction, answer guard and faithfulness evaluator modules; they are not part of the default generation path. Standalone embedding, hybrid search and reranking demos live in [experiments](../experiments/README.md), with compatibility entry points in rag/.
 
 The vector store is generated locally and excluded from Git. Rebuild it after editing knowledge. Stop the running application before rebuilding so readers do not use inconsistent cached documents while the collection is replaced.
 

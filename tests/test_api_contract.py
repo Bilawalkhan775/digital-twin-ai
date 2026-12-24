@@ -55,6 +55,24 @@ class APIContractTests(unittest.TestCase):
         self.assertGreater(int(response.headers["retry-after"]), 0)
         self.assertEqual(generation.call_count, 2)
         self.assertEqual(write.call_count, 2)
+        self.assertEqual(write.call_args.kwargs, {"provider": "Groq", "sources": fake["sources"]})
+
+    def test_history_restores_sources_and_provider_and_accepts_legacy_messages(self):
+        token = self.api.create_access_token("abc")
+        messages = [
+            {"role": "assistant", "content": "Legacy"},
+            {"role": "user", "content": "Question"},
+            {"role": "assistant", "content": "Answer", "provider": "OpenRouter",
+             "sources": [{"section": "Project", "source": "profile.md"}]},
+        ]
+        with patch.object(self.api, "get_history", return_value=messages):
+            response = self.client.get("/api/history", headers={"Authorization": "Bearer " + token})
+        self.assertEqual(response.status_code, 200)
+        restored = response.json()["messages"]
+        self.assertEqual(restored[0]["sources"], [])
+        self.assertIsNone(restored[0]["provider"])
+        self.assertEqual(restored[2]["provider"], "OpenRouter")
+        self.assertEqual(restored[2]["sources"], messages[2]["sources"])
 
     def test_history_returns_sanitized_service_error(self):
         token = self.api.create_access_token("abc")

@@ -37,10 +37,32 @@ def create_conversation():
     return str(uuid.uuid4())
 
 
-def _serialize(role, content):
+def _assistant_metadata(provider, sources):
+    """Keep only bounded display metadata, never the retrieved passage text."""
+    result = {}
+    if isinstance(provider, str) and provider in ("Groq", "Gemini", "OpenRouter", "firewall"):
+        result["provider"] = provider
+    if isinstance(sources, list):
+        clean = []
+        for item in sources[:20]:
+            if not isinstance(item, dict):
+                continue
+            section, source = item.get("section"), item.get("source")
+            if (isinstance(section, str) and section.strip()
+                    and isinstance(source, str) and source.strip()):
+                clean.append({"section": section.strip()[:300], "source": source.strip()[:250]})
+        if clean:
+            result["sources"] = clean
+    return result
+
+
+def _serialize(role, content, *, provider=None, sources=None):
     if role not in {"user", "assistant"} or not isinstance(content, str):
         raise ValueError("Invalid conversation message.")
-    return json.dumps({"role": role, "content": content})
+    message = {"role": role, "content": content}
+    if role == "assistant":
+        message.update(_assistant_metadata(provider, sources))
+    return json.dumps(message)
 
 
 def _append(conversation_id, messages):
@@ -56,11 +78,11 @@ def save_message(conversation_id, role, content):
     _append(conversation_id, [_serialize(role, content)])
 
 
-def save_turn(conversation_id, question, answer):
+def save_turn(conversation_id, question, answer, *, provider=None, sources=None):
     """Persist a complete user/assistant turn atomically."""
     _append(conversation_id, [
         _serialize("user", question),
-        _serialize("assistant", answer),
+        _serialize("assistant", answer, provider=provider, sources=sources),
     ])
 
 
@@ -78,7 +100,10 @@ def get_history(conversation_id):
             and message.get("role") in ("user", "assistant")
             and isinstance(message.get("content"), str)
         ):
-            history.append({"role": message["role"], "content": message["content"]})
+            clean = {"role": message["role"], "content": message["content"]}
+            if clean["role"] == "assistant":
+                clean.update(_assistant_metadata(message.get("provider"), message.get("sources")))
+            history.append(clean)
     return history
 
 
