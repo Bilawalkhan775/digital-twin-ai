@@ -9,6 +9,8 @@ from sentence_transformers import SentenceTransformer, CrossEncoder
 
 from rag.vector_store import DB_PATH, MODEL_NAME
 
+RERANKER_MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L6-v2"
+
 
 class HybridRetriever:
 
@@ -51,7 +53,7 @@ class HybridRetriever:
 
         # Cross-Encoder reranker
         self.reranker = CrossEncoder(
-            "cross-encoder/ms-marco-MiniLM-L6-v2"
+            RERANKER_MODEL_NAME
         )
 
         print(

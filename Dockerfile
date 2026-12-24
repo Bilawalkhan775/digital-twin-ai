@@ -24,10 +24,18 @@ COPY --chown=app:app api.py main.py memory.py llm_router.py llm_firewall.py ./
 COPY --chown=app:app core/ core/
 COPY --chown=app:app rag/ rag/
 COPY --chown=app:app knowledge/ knowledge/
-COPY --chown=app:app scripts/container_start.py scripts/container_start.py
+COPY --chown=app:app scripts/container_start.py scripts/preload_models.py scripts/
+COPY --chown=app:app docs/model-notices.md /app/model-notices/README.md
+RUN cp /usr/share/common-licenses/Apache-2.0 /app/model-notices/Apache-2.0 \
+    && chown -R app:app /app/model-notices
 RUN mkdir -p /app/data/chroma "$HF_HOME" && chown -R app:app /app/data /home/app/.cache
 
 USER app
+# Preloading is opt-in; normal local Compose keeps its existing cache volumes.
+ARG PRELOAD_MODELS=false
+RUN if [ "$PRELOAD_MODELS" = "true" ]; then \
+      HF_HUB_DISABLE_IMPLICIT_TOKEN=1 python -m scripts.preload_models; \
+    fi
 EXPOSE 8000
 HEALTHCHECK --interval=20s --timeout=5s --start-period=5m --retries=5 \
     CMD python -c "import json, os, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8000') + '/api/health', timeout=3))['status'] == 'ready'"
