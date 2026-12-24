@@ -1,0 +1,4 @@
+# No model downloads, Redis instance or paid API calls for unit/contract tests.
+-r requirements-api.txt
+fakeredis[lua]==2.42.0
+lupa==2.9
